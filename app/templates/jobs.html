@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Find Jobs — HireHub{% endblock %}
+{% block meta_desc %}Search and filter thousands of job listings on HireHub. Filter by location, employment type, and category.{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-10 animate-fade-in">
+        <div>
+            <span class="eyebrow">Job Search</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Find Jobs</h1>
+            <p class="text-slate-400">Discover the right opportunity and take the next step in your career.</p>
+        </div>
+    </div>
+
+    <div class="jobs-layout grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- ===== Filter Sidebar ===== -->
+        <aside class="lg:col-span-3" aria-label="Job filters">
+            <form method="GET" action="{{ url_for('main.jobs') }}" id="filter-form" class="space-y-6">
+                <div class="filter-panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg sticky top-24">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-5">Filters</h3>
+
+                    <div class="filter-group space-y-2">
+                        <label class="text-xs font-medium text-slate-400">Keyword</label>
+                        <input
+                            type="text" id="q" name="q"
+                            placeholder="Title, company, or keyword"
+                            value="{{ request.args.get('q', '') }}"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all"
+                            aria-label="Search keyword"
+                        >
+                    </div>
+
+                    <div class="filter-group space-y-2">
+                        <label class="text-xs font-medium text-slate-400">Location</label>
+                        <input
+                            type="text" id="location" name="location"
+                            placeholder="City or Remote"
+                            value="{{ request.args.get('location', '') }}"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all"
+                            aria-label="Job location"
+                        >
+                    </div>
+
+                    <div class="filter-group space-y-2">
+                        <label class="text-xs font-medium text-slate-400">Employment Type</label>
+                        <select id="type" name="type" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all" aria-label="Employment type">
+                            <option value="">All types</option>
+                            {% for t in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Temporary'] %}
+                                <option value="{{ t }}" {% if request.args.get('type') == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group space-y-2">
+                        <label class="text-xs font-medium text-slate-400">Category</label>
+                        <select id="category" name="category" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all" aria-label="Job category">
+                            <option value="">All categories</option>
+                            {% for cat in ['Software Development', 'Web Development', 'Data', 'Quality Assurance', 'DevOps', 'Engineering', 'Design', 'Marketing', 'Finance', 'Operations'] %}
+                                <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group space-y-2">
+                        <label class="text-xs font-medium text-slate-400">Sort by</label>
+                        <select id="sort" name="sort" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all" aria-label="Sort order">
+                            <option value="newest" {% if request.args.get('sort', 'newest') == 'newest' %}selected{% endif %}>Newest first</option>
+                            <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Oldest first</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions pt-4 space-y-3">
+                        <button type="submit" class="w-full py-3 bg-brand text-ink font-bold rounded-lg hover:bg-neon hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all">Apply Filters</button>
+                        {% if request.args.get('q') or request.args.get('location') or request.args.get('type') or request.args.get('category') %}
+                            <a href="{{ url_for('main.jobs') }}" class="w-full py-3 border border-white/10 text-slate-300 rounded-lg hover:bg-white/10 hover:text-white transition-all">Clear Filters</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </aside>
+
+        <!-- ===== Job Listings ===== -->
+        <div class="lg:col-span-9">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-slate-400 text-sm"><strong class="text-white">{{ p.total }}</strong> job{{ '' if p.total == 1 else 's' }} found
+                        {% if request.args.get('q') %} for <em class="text-brand">{{ request.args.get('q') }}</em>{% endif %}
+                        {% if request.args.get('location') %} in <em class="text-brand">{{ request.args.get('location') }}</em>{% endif %}
+                    </p>
+                </div>
+                {% if request.args.get('type') or request.args.get('category') %}
+                    <div class="flex gap-2 flex-wrap">
+                        {% if request.args.get('type') %}
+                            <span class="badge badge-blue px-2.5 py-1 text-xs">{{ request.args.get('type') }}</span>
+                        {% endif %}
+                        {% if request.args.get('category') %}
+                            <span class="badge badge-blue px-2.5 py-1 text-xs">{{ request.args.get('category') }}</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if p.items %}
+                <div class="space-y-4">
+                    {% for j in p.items %}
+                        <a class="job-list-item group block" href="{{ url_for('main.job_detail', job_id=j.id) }}" aria-label="{{ j.title }} at {{ j.company.name }}">
+                            <div class="flex items-center gap-4 p-4 bg-white/5 border border-white/10 rounded-xl hover:border-brand/50 hover:bg-white/10 hover:shadow-[0_0_25px_rgba(34,211,238,0.1)] transition-all">
+                                <div class="w-12 h-12 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center font-bold text-brand text-sm">{{ j.company.name[:1]|upper }}</div>
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="font-semibold text-slate-100 group-hover:text-brand transition-colors">{{ j.title }}</h3>
+                                    <p class="text-slate-400 text-xs mt-0.5">{{ j.company.name }}</p>
+                                    <div class="job-meta mt-2">
+                                        <span class="job-meta-item">📍 {{ j.location }}</span>
+                                        <span class="job-meta-item">⏱ {{ j.employment_type }}</span>
+                                        <span class="job-meta-item">🏷 {{ j.category }}</span>
+                                        {% if j.salary_min and j.salary_max %}
+                                            <span class="job-meta-item">💰 ₹{{ "{:,}".format(j.salary_min) }} – ₹{{ "{:,}".format(j.salary_max) }}</span>
+                                        {% endif %}
+                                        <span class="job-meta-item ml-auto text-[10px] text-slate-500">{{ j.created_at.strftime('%d %b %Y') }}</span>
+                                    </div>
+                                </div>
+                                <span class="badge badge-green px-3 py-1.5 text-xs font-bold whitespace-nowrap">Apply →</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if p.pages > 1 %}
+                    <nav class="pagination mt-10 flex items-center gap-2 justify-center" aria-label="Pagination">
+                        {% if p.has_prev %}
+                            <a class="page-btn" href="{{ url_for('main.jobs', page=p.prev_num, q=request.args.get('q',''), location=request.args.get('location',''), type=request.args.get('type',''), category=request.args.get('category',''), sort=request.args.get('sort','')) }}">← Prev</a>
+                        {% else %}
+                            <span class="page-btn disabled opacity-50">← Prev</span>
+                        {% endif %}
+
+                        {% for num in p.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+                            {% if num %}
+                                <a class="page-btn {% if num == p.page %}bg-brand text-ink border-brand{% endif %}" href="{{ url_for('main.jobs', page=num, q=request.args.get('q',''), location=request.args.get('location',''), type=request.args.get('type',''), category=request.args.get('category',''), sort=request.args.get('sort','')) }}" aria-label="Page {{ num }}" {% if num == p.page %}aria-current="page"{% endif %}>
+                                    {{ num }}
+                                </a>
+                            {% else %}
+                                <span class="page-info text-slate-500 text-xs">…</span>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if p.has_next %}
+                            <a class="page-btn" href="{{ url_for('main.jobs', page=p.next_num, q=request.args.get('q',''), location=request.args.get('location',''), type=request.args.get('type',''), category=request.args.get('category',''), sort=request.args.get('sort','')) }}">Next →</a>
+                        {% else %}
+                            <span class="page-btn disabled opacity-50">Next →</span>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="empty-state animate-fade-in">
+                    <div class="empty-icon text-4xl mb-4">🔍</div>
+                    <h2 class="text-xl font-bold text-white mb-2">No jobs found</h2>
+                    <p class="text-slate-400">We couldn't find any jobs matching your current filters. Try broadening your search or clearing filters.</p>
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary mt-4">View All Jobs</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

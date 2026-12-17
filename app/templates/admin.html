@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Overview — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Platform Administration</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Admin Overview</h1>
+            <p class="text-slate-400">Manage users and moderate marketplace listings.</p>
+        </div>
+    </div>
+
+    <div class="stat-grid grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 animate-slide-up" style="animation-delay: 0.1s">
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Users</span>
+            <strong class="stat-value text-2xl font-display font-bold text-white">{{ users|length }}</strong>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">All Job Listings</span>
+            <strong class="stat-value text-2xl font-display font-bold text-white">{{ jobs }}</strong>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Applications</span>
+            <strong class="stat-value text-2xl font-display font-bold text-white">{{ apps }}</strong>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Published Jobs</span>
+            <strong class="stat-value text-2xl font-display font-bold text-green-400">{{ all_jobs|selectattr('status','equalto','published')|list|length }}</strong>
+        </div>
+    </div>
+
+    <!-- User management -->
+    <section class="panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg mb-8">
+        <h2 class="font-semibold text-white text-lg mb-5">User Management</h2>
+        <div class="table-wrap overflow-hidden rounded-xl border border-white/10">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-white/5">
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Email</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Role</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Status</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {% for u in users %}
+                        <tr class="group hover:bg-white/5 transition-colors">
+                            <td class="px-4 py-4 text-sm text-slate-200">{{ u.email }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-300">{{ u.role|title }}</td>
+                            <td class="px-4 py-4 text-sm">
+                                <span class="badge {{ 'badge-green' if u.active else 'badge-gray' }} px-3 py-1 text-xs font-bold">{{ 'Active' if u.active else 'Inactive' }}</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                {% if u.id != current_user.id %}
+                                    <form method="post" action="{{ url_for('main.toggle_user', uid=u.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-secondary btn-sm">{{ 'Deactivate' if u.active else 'Reactivate' }}</button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-xs text-slate-500">Current account</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Job moderation -->
+    <section class="panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg">
+        <h2 class="font-semibold text-white text-lg mb-5">Job Moderation</h2>
+        <div class="table-wrap overflow-hidden rounded-xl border border-white/10">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-white/5">
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Job</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Company</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Owner</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Status</th>
+                        <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Moderation</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {% for j in all_jobs %}
+                        <tr class="group hover:bg-white/5 transition-colors">
+                            <td class="px-4 py-4 text-sm text-slate-200">{{ j.title }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-300">{{ j.company.name }}</td>
+                            <td class="px-4 py-4 text-xs text-slate-500">{{ j.owner_id }}</td>
+                            <td class="px-4 py-4">
+                                <span class="badge badge-{{ j.status }} px-3 py-1 text-xs font-bold">{{ j.status|title }}</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <form method="post" action="{{ url_for('main.moderate_job', job_id=j.id) }}" class="flex gap-2">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status" class="bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-brand">
+                                        <option value="published" {% if j.status=='published' %}selected{% endif %}>Published</option>
+                                        <option value="closed" {% if j.status=='closed' %}selected{% endif %}>Closed</option>
+                                    </select>
+                                    <button class="btn btn-secondary btn-sm">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">No job listings yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

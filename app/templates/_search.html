@@ -1,0 +1,4 @@
+<form action="{{ url_for('main.jobs') }}" class="flex flex-wrap gap-2 mb-6">
+<input name="q" value="{{ request.args.get('q','') }}" placeholder="Job title or keyword" aria-label="Keyword" class="border rounded px-3 py-2 flex-1">
+<input name="location" value="{{ request.args.get('location','') }}" placeholder="Location" aria-label="Location" class="border rounded px-3 py-2">
+<button class="bg-indigo-600 text-white px-4 py-2 rounded">Search Jobs</button></form>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-2xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Employer Settings</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Company Profile</h1>
+            <p class="text-slate-400">Help candidates learn about your organization.</p>
+        </div>
+    </div>
+
+    <div class="panel bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-lg">
+        <form method="post" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Company name</span>
+                <input name="name" required maxlength="160" value="{{ company.name }}" placeholder="Company name" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Website</span>
+                <input type="url" name="website" value="{{ company.website or '' }}" placeholder="https://example.com" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Industry</span>
+                <input name="industry" value="{{ company.industry or '' }}" placeholder="e.g. Technology" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Company size</span>
+                <select name="size" class="form-control w-full">
+                    <option value="">Select size</option>
+                    {% for s in ['1-10','11-50','51-200','201-500','501-1000','1000+'] %}
+                        <option {% if company.size==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Headquarters</span>
+                <input name="location" value="{{ company.location or '' }}" placeholder="City, country" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Description</span>
+                <textarea name="description" rows="5" maxlength="3000" placeholder="Tell candidates about your company..." class="form-control w-full">{{ company.description or '' }}</textarea>
+            </label>
+
+            <div class="span-2">
+                <button class="btn btn-primary w-full magnetic-btn">Save Company Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

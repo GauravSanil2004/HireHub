@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit job' if editing else 'Create a job' }} — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-3xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Employer Workspace</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">{{ 'Edit job' if editing else 'Create a job' }}</h1>
+            <p class="text-slate-400">Write a clear listing to help the right candidates find you.</p>
+        </div>
+    </div>
+
+    <div class="panel bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-lg">
+        <form method="post" class="form-grid space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Job title</span>
+                <input name="title" required maxlength="160" value="{{ job.title if job else '' }}" placeholder="e.g. Junior Python Developer" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Category</span>
+                <input name="category" required maxlength="60" value="{{ job.category if job else '' }}" placeholder="Engineering" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Location</span>
+                <input name="location" required maxlength="120" value="{{ job.location if job else '' }}" placeholder="Bengaluru, India / Remote" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Employment type</span>
+                <select name="employment_type" class="form-control w-full">
+                    {% for t in ['Full-time','Part-time','Contract','Internship','Temporary'] %}
+                        <option {% if job and job.employment_type==t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Minimum annual salary (INR)</span>
+                <input name="salary_min" type="number" min="0" value="{{ job.salary_min if job and job.salary_min is not none else '' }}" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Maximum annual salary (INR)</span>
+                <input name="salary_max" type="number" min="0" value="{{ job.salary_max if job and job.salary_max is not none else '' }}" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Job description</span>
+                <textarea name="description" required rows="8" maxlength="20000" placeholder="Responsibilities, qualifications, skills and benefits..." class="form-control w-full">{{ job.description if job else '' }}</textarea>
+            </label>
+
+            <label class="span-2 flex items-center gap-3 cursor-pointer">
+                <input style="width:auto" type="checkbox" name="publish" value="1" {% if job and job.status=='published' %}checked{% endif %} class="rounded text-brand focus:ring-brand">
+                <span>Publish this job immediately</span>
+            </label>
+
+            <div class="span-2 flex gap-3">
+                <button class="btn btn-primary flex-1 magnetic-btn">{{ 'Save changes' if editing else 'Create job' }}</button>
+                <a class="btn btn-secondary flex-1" href="{{ url_for('main.rec_jobs') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

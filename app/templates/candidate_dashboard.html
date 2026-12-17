@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Candidate Workspace</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Welcome back, {{ current_user.name.split(' ')[0] }} 👋</h1>
+            <p class="text-slate-400">Your applications are tracked live — status updates appear instantly.</p>
+        </div>
+        <a href="{{ url_for('main.jobs') }}" class="px-6 py-3 bg-brand text-ink font-bold rounded-xl hover:bg-neon hover:scale-[1.02] hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] transition-all">Explore Jobs</a>
+    </div>
+
+    <!-- ===== Live Stats Grid ===== -->
+    <div class="stat-grid grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 animate-slide-up" style="animation-delay: 0.1s">
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Total Applied</span>
+            <div class="flex items-baseline gap-1 mt-2">
+                <strong class="stat-value text-2xl font-display font-bold text-white">{{ counts.total }}</strong>
+            </div>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Under Review</span>
+            <div class="flex items-baseline gap-1 mt-2">
+                <strong class="stat-value text-2xl font-display font-bold text-yellow-400">{{ counts.review }}</strong>
+            </div>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Shortlisted</span>
+            <div class="flex items-baseline gap-1 mt-2">
+                <strong class="stat-value text-2xl font-display font-bold text-brand">{{ counts.shortlisted }}</strong>
+            </div>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md group">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Interviews</span>
+            <div class="flex items-baseline gap-1 mt-2">
+                <strong class="stat-value text-2xl font-display font-bold text-purple-400">{{ counts.interviews }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary stats -->
+    {% if counts.selected or counts.rejected or counts.withdrawn %}
+    <div class="stat-grid-3 grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Selected</span>
+            <strong class="stat-value text-xl font-display font-bold text-green-400">{{ counts.selected }}</strong>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Rejected</span>
+            <strong class="stat-value text-xl font-display font-bold text-red-400">{{ counts.rejected }}</strong>
+        </div>
+        <div class="stat-card bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md">
+            <span class="stat-label text-xs font-bold text-slate-400 uppercase tracking-wider">Withdrawn</span>
+            <strong class="stat-value text-xl font-display font-bold text-slate-500">{{ counts.withdrawn }}</strong>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== Main Columns ===== -->
+    <div class="dashboard-columns grid lg:grid-cols-12 gap-8">
+        <!-- Recent Applications -->
+        <section class="lg:col-span-8 panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg" aria-labelledby="recent-apps-heading">
+            <div class="section-title mb-6">
+                <h2 class="font-semibold text-white text-lg" id="recent-apps-heading">Recent Applications</h2>
+                <a href="{{ url_for('main.cand_apps') }}" class="text-xs font-bold text-brand hover:text-neon transition-colors">View all →</a>
+            </div>
+
+            {% if recent %}
+                <div class="table-wrap overflow-hidden rounded-xl border border-white/10">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-white/5">
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Position</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Company</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Applied</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            {% for a in recent %}
+                                <tr class="group hover:bg-white/5 transition-colors">
+                                    <td class="px-4 py-4">
+                                        <a href="{{ url_for('main.job_detail', job_id=a.job_id) }}" class="font-medium text-slate-100 hover:text-brand transition-colors">{{ a.job.title }}</a>
+                                    </td>
+                                    <td class="px-4 py-4 text-sm text-slate-300">{{ a.job.company.name }}</td>
+                                    <td class="px-4 py-4 text-xs text-slate-500 whitespace-nowrap">{{ a.created_at.strftime('%d %b') }}</td>
+                                    <td class="px-4 py-4">
+                                        <span class="badge badge-{{ a.status|lower|replace(' ', '-') }} px-3 py-1 text-xs font-bold">{{ a.status }}</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state py-12 border-2 border-dashed border-white/10 rounded-2xl bg-white/5">
+                    <div class="empty-icon text-4xl mb-4">📋</div>
+                    <h2 class="text-xl font-bold text-white mb-2">No applications yet</h2>
+                    <p class="text-slate-400 text-sm">Start applying to jobs and track your progress here.</p>
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary mt-4">Find Jobs</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Sidebar: Profile + Quick links -->
+        <aside class="lg:col-span-4 space-y-6">
+            <!-- Profile strength -->
+            <div class="panel bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-lg">
+                <div class="section-title mb-4">
+                    <h2 class="font-semibold text-white text-lg">Profile Strength</h2>
+                    <div class="flex items-baseline gap-1 ml-0">
+                        <strong class="text-2xl font-display font-bold text-brand">{{ completeness }}%</strong>
+                        <span class="text-xs text-slate-400">complete</span>
+                    </div>
+                </div>
+                <div class="progress mt-4">
+                    <span class="progress-bar" style="width:{{ completeness }}%;"></span>
+                </div>
+                <p class="muted text-xs mt-3">A complete profile helps recruiters understand your experience and skills.</p>
+                <a class="btn btn-secondary w-full mt-4" href="{{ url_for('main.candidate_profile') }}">Complete Profile</a>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="panel bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-lg">
+                <h2 class="font-semibold text-white text-lg mb-4">Quick Links</h2>
+                <a class="quick-link block" href="{{ url_for('main.cand_apps') }}">
+                    <span>My Applications</span>
+                    <span style="color:var(--muted);">→</span>
+                </a>
+                <a class="quick-link block" href="{{ url_for('main.saved_jobs') }}">
+                    <span>Saved Jobs</span>
+                    <span style="color:var(--muted);">→</span>
+                </a>
+                <a class="quick-link block" href="{{ url_for('main.notifications') }}">
+                    <span>Notifications</span>
+                    {% if unread %}<span class="ql-badge">{{ unread }} new</span>{% endif %}
+                    <span style="color:var(--muted);">→</span>
+                </a>
+                <a class="quick-link block" href="{{ url_for('main.candidate_profile') }}">
+                    <span>Edit Profile</span>
+                    <span style="color:var(--muted);">→</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===== Recently Posted Jobs ===== -->
+    {% if jobs %}
+    <section class="mt-12 animate-slide-up" style="animation-delay: 0.2s" aria-labelledby="new-jobs-heading">
+        <div class="section-title mb-6">
+            <h2 class="font-semibold text-white text-lg" id="new-jobs-heading">Newly Posted Opportunities</h2>
+            <a href="{{ url_for('main.jobs') }}" class="text-xs font-bold text-brand hover:text-neon transition-colors">Browse all →</a>
+        </div>
+        <div class="card-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for job in jobs %}
+                <article class="job-card group animate-slide-up" style="animation-delay: {{ loop.index * 0.1 }}s">
+                    <div class="job-card-top">
+                        <div class="company-mark w-10 h-10 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center font-bold text-brand text-sm">{{ job.company.name[:1]|upper }}</div>
+                        <span class="badge badge-blue px-2.5 py-1 text-xs">{{ job.employment_type }}</span>
+                    </div>
+                    <div>
+                        <h2 class="font-semibold text-slate-100 group-hover:text-brand transition-colors"><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h2>
+                        <p class="text-slate-400 text-sm mt-1">{{ job.company.name }}</p>
+                    </div>
+                    <div class="job-meta mt-3">
+                        <span class="job-meta-item">📍 {{ job.location }}</span>
+                        <span class="job-meta-item">🏷 {{ job.category }}</span>
+                    </div>
+                    <div class="card-actions mt-4">
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">View Details</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}

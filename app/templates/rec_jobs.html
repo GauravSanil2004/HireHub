@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Employer Workspace</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Manage Jobs</h1>
+            <p class="text-slate-400">Publish roles and follow every application through the hiring process.</p>
+        </div>
+        <a href="{{ url_for('main.create_job') }}" class="px-6 py-3 bg-brand text-ink font-bold rounded-xl hover:bg-neon hover:scale-[1.02] hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] transition-all">+ Create job</a>
+    </div>
+
+    <div class="space-y-5">
+        {% for j in jobs %}
+            <div class="panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg group animate-fade-in" style="animation-delay: {{ loop.index * 0.05 }}s">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="font-semibold text-white text-lg"><a href="{{ url_for('main.job_detail', job_id=j.id) }}" class="hover:text-brand transition-colors">{{ j.title }}</a></h2>
+                        <p class="text-slate-400 text-sm">{{ j.location }} · {{ j.employment_type }} · {{ j.category }}</p>
+                    </div>
+                    <span class="badge badge-{{ j.status }} px-3 py-1 text-xs font-bold">{{ j.status|title }}</span>
+                </div>
+
+                <div class="card-actions flex gap-3">
+                    <a href="{{ url_for('main.applicants', job_id=j.id) }}" class="btn btn-secondary btn-sm flex items-center gap-2">
+                        Applicants
+                        <span class="text-xs">{{ j.applications|length if j.applications is defined else 0 }}</span>
+                    </a>
+                    <a href="{{ url_for('main.edit_job', job_id=j.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                    {% for s,label in [('published','Publish'),('closed','Close')] if j.status != s %}
+                        <form method="post" action="{{ url_for('main.job_status', job_id=j.id) }}" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="{{ s }}">
+                            <button class="btn btn-secondary btn-sm">{{ label }}</button>
+                        </form>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state py-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/5 animate-fade-in">
+                <div class="empty-icon text-4xl mb-4">📋</div>
+                <h2 class="text-xl font-bold text-white mb-2">No jobs yet</h2>
+                <p class="text-slate-400 text-sm">Create your first listing to start receiving applications.</p>
+                <a class="btn btn-primary mt-4" href="{{ url_for('main.create_job') }}">Create a job</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

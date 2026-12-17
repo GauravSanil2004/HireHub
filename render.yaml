@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: hirehub
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn -k eventlet -w 1 run:app"
+    envVars:
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hirehub-db
+          property: connectionString
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: SESSION_COOKIE_SAMESITE
+        value: "Lax"
+      - key: SESSION_COOKIE_HTTPONLY
+        value: "True"
+      - key: MAIL_SERVER
+        value: "smtp.sendgrid.net"
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USE_TLS
+        value: "true"
+      - key: MAIL_USERNAME
+        value: "apikey"
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_DEFAULT_SENDER
+        value: "noreply@hirehub.local"
+    plan: free
+databases:
+  - name: hirehub-db
+    plan: free
+    region: oregon

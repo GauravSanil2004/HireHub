@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants — {{ job.title }} — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Applicant Tracking</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">{{ job.title }}</h1>
+            <p class="text-slate-400">Review candidates and manage their progress in real time.</p>
+        </div>
+        <a href="{{ url_for('main.rec_jobs') }}" class="btn btn-secondary">Back to jobs</a>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Filter -->
+        <div class="lg:w-1/4">
+            <form method="GET" class="space-y-3">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Filter status</label>
+                <select name="status" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brand transition-all" onchange="this.form.submit()">
+                    <option value="">All applicants</option>
+                    {% for s in ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Rejected','Withdrawn'] %}
+                        <option value="{{ s }}" {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <!-- Applications table -->
+        <div class="lg:w-3/4">
+            <div class="panel bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-lg">
+                <div class="table-wrap overflow-hidden rounded-xl border border-white/10">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-white/5">
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Candidate</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Applied</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Status</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Resume</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Update Status</th>
+                                <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase">Interview</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            {% for a in apps %}
+                                <tr class="group hover:bg-white/5 transition-colors">
+                                    <td class="px-4 py-4">
+                                        <div class="font-medium text-slate-100">{{ a.candidate.name }}</div>
+                                        <div class="text-xs text-slate-500">{{ a.candidate.email }}</div>
+                                    </td>
+                                    <td class="px-4 py-4 text-xs text-slate-500 whitespace-nowrap">{{ a.created_at.strftime('%d %b %Y') }}</td>
+                                    <td class="px-4 py-4">
+                                        <span class="badge badge-{{ a.status|lower|replace(' ', '-') }} px-3 py-1 text-xs font-bold">{{ a.status }}</span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <a href="{{ url_for('main.download_resume', candidate_id=a.candidate_id) }}" class="text-xs text-brand hover:text-neon underline underline-offset-2">Download</a>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <form method="post" action="{{ url_for('main.rec_status', aid=a.id) }}" class="flex gap-2">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <select name="status" class="bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-brand">
+                                                {% for s in ['Under Review','Shortlisted','Interview Scheduled','Selected','Rejected'] %}
+                                                    <option>{{ s }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button class="btn btn-secondary btn-sm">Update</button>
+                                        </form>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <a href="{{ url_for('main.schedule_interview', aid=a.id) }}" class="btn btn-secondary btn-sm">Schedule</a>
+                                        {% for interview in a.interviews %}
+                                            <div class="mt-2 muted text-xs">{{ interview.scheduled_at.strftime('%d %b, %H:%M') }} · {{ interview.status }}</div>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="px-4 py-8 text-center text-slate-500">No applicants match this filter.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Jobs — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Your Shortlist</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Saved Jobs</h1>
+            <p class="text-slate-400">Keep interesting opportunities in one place.</p>
+        </div>
+    </div>
+
+    <div class="card-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for item in saved %}
+            <article class="job-card group animate-slide-up" style="animation-delay: {{ loop.index * 0.1 }}s">
+                <div class="job-card-top">
+                    <div class="company-mark w-10 h-10 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center font-bold text-brand text-sm">{{ item.job.company.name[:1]|upper }}</div>
+                    <span class="badge badge-{{ item.job.status }} px-2.5 py-1 text-xs">{{ item.job.status|title }}</span>
+                </div>
+                <h2 class="font-semibold text-slate-100 group-hover:text-brand transition-colors mb-2"><a href="{{ url_for('main.job_detail', job_id=item.job.id) }}">{{ item.job.title }}</a></h2>
+                <p class="text-slate-400 text-sm mb-2">{{ item.job.company.name }} · {{ item.job.location }}</p>
+                <p class="text-slate-500 text-xs mb-4">{{ item.job.employment_type }} · {{ item.job.category }}</p>
+                <div class="card-actions flex gap-2">
+                    <a class="btn btn-primary flex-1 btn-sm" href="{{ url_for('main.job_detail', job_id=item.job.id) }}">View Job</a>
+                    <form method="post" action="{{ url_for('main.unsave_job', job_id=item.job.id) }}" style="display:inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-secondary btn-sm" title="Remove">✕</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <div class="grid-cols-1 col-span-3 empty-state py-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/5 animate-fade-in">
+                <div class="empty-icon text-4xl mb-4">🔖</div>
+                <h2 class="text-xl font-bold text-white mb-2">No saved jobs yet</h2>
+                <p class="text-slate-400 text-sm">Save jobs that interest you and return to them later.</p>
+                <a class="btn btn-primary mt-4" href="{{ url_for('main.jobs') }}">Explore jobs</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Interview — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-2xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Recruitment</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Schedule Interview</h1>
+            <p class="text-slate-400">{{ application.candidate.name }} · {{ application.job.title }}</p>
+        </div>
+    </div>
+
+    <div class="panel bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-lg">
+        <form method="post" class="form-grid space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>
+                <span class="form-label block mb-2">Interview date and time</span>
+                <input type="datetime-local" name="scheduled_at" required class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Duration (minutes)</span>
+                <input type="number" name="duration_minutes" value="30" min="15" max="480" required class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Interview type</span>
+                <select name="interview_type" class="form-control w-full">
+                    <option>Video</option>
+                    <option>Phone</option>
+                    <option>In person</option>
+                </select>
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Location or meeting details</span>
+                <input name="location_or_link" maxlength="500" placeholder="Office address or meeting URL" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Message to candidate</span>
+                <textarea name="message" rows="3" maxlength="2000" class="form-control w-full"></textarea>
+            </label>
+
+            <div class="span-2">
+                <button class="btn btn-primary w-full magnetic-btn">Schedule Interview</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Profile — HireHub{% endblock %}
+
+{% block body %}
+
+<div class="max-w-3xl mx-auto px-4">
+    <div class="page-heading mb-8 animate-fade-in">
+        <div>
+            <span class="eyebrow">Your Career Profile</span>
+            <h1 class="font-display text-3xl font-bold text-white mb-2">Candidate Profile</h1>
+            <p class="text-slate-400">Help employers understand your experience and strengths.</p>
+        </div>
+    </div>
+
+    <!-- Profile strength -->
+    <div class="mb-8">
+        <div class="flex items-baseline justify-between mb-3">
+            <h2 class="font-semibold text-white text-lg">Profile Strength</h2>
+            <strong class="text-2xl font-display font-bold text-brand">{{ completeness }}%</strong>
+        </div>
+        <div class="progress">
+            <span class="progress-bar" style="width:{{ completeness }}%;"></span>
+        </div>
+    </div>
+
+    <div class="panel bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-lg">
+        <form method="post" class="form-grid space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>
+                <span class="form-label block mb-2">Full name</span>
+                <input value="{{ current_user.name }}" disabled class="form-control w-full bg-white/5 text-slate-400">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Email</span>
+                <input value="{{ current_user.email }}" disabled class="form-control w-full bg-white/5 text-slate-400">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Phone</span>
+                <input name="phone" value="{{ profile.phone or '' }}" maxlength="40" placeholder="Phone number" class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Location</span>
+                <input name="location" value="{{ profile.location or '' }}" maxlength="120" placeholder="City, country" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Professional headline</span>
+                <input name="headline" value="{{ profile.headline or '' }}" maxlength="180" placeholder="e.g. Python Developer | Flask | PostgreSQL" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Professional summary</span>
+                <textarea name="summary" rows="4" maxlength="5000" placeholder="Tell employers about yourself..." class="form-control w-full">{{ profile.summary or '' }}</textarea>
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Skills</span>
+                <input name="skills" value="{{ profile.skills or '' }}" maxlength="1000" placeholder="Python, Flask, PostgreSQL, JavaScript" class="form-control w-full">
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Education</span>
+                <textarea name="education" rows="3" maxlength="5000" placeholder="Your education background..." class="form-control w-full">{{ profile.education or '' }}</textarea>
+            </label>
+
+            <label class="span-2">
+                <span class="form-label block mb-2">Experience</span>
+                <textarea name="experience" rows="4" maxlength="5000" placeholder="Your work experience..." class="form-control w-full">{{ profile.experience or '' }}</textarea>
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">LinkedIn URL</span>
+                <input name="linkedin_url" value="{{ profile.linkedin_url or '' }}" type="url" placeholder="https://linkedin.com/in/..." class="form-control w-full">
+            </label>
+
+            <label>
+                <span class="form-label block mb-2">Portfolio / GitHub URL</span>
+                <input name="portfolio_url" value="{{ profile.portfolio_url or '' }}" type="url" placeholder="https://github.com/..." class="form-control w-full">
+            </label>
+
+            <div class="span-2">
+                <button class="btn btn-primary w-full magnetic-btn">Save Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-lg mt-8">
+        <h2 class="font-semibold text-white text-lg mb-4">Resume</h2>
+        <p class="text-slate-400 text-sm mb-4">PDF only, maximum 5 MB. Your resume is stored privately and is not publicly accessible.</p>
+
+        {% if profile.resume_filename %}
+            <div class="flex items-center gap-4 mb-6">
+                <span class="text-sm text-green-400 font-medium">✓ A resume is uploaded</span>
+                <a href="{{ url_for('main.download_resume', candidate_id=current_user.id) }}" class="text-sm text-brand hover:text-neon transition-colors">Download current resume</a>
+            </div>
+            <form method="post" action="{{ url_for('main.delete_resume') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm">Remove Resume</button>
+            </form>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('main.upload_resume') }}" enctype="multipart/form-data" class="upload-row flex flex-col sm:flex-row gap-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="file" name="resume" accept="application/pdf,.pdf" required class="flex-1 block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand file:text-ink hover:file:bg-neon transition-all cursor-pointer">
+            <button class="btn btn-primary" type="submit">{{ 'Replace Resume' if profile.resume_filename else 'Upload Resume' }}</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

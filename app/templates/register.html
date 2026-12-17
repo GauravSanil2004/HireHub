@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — HireHub{% endblock %}
+{% block meta_desc %}Create a free HireHub account as a job seeker or employer and start hiring or getting hired today.{% endblock %}
+
+{% block body %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div style="text-align:center; margin-bottom:24px;">
+            <a class="brand" href="{{ url_for('main.index') }}" style="font-size:1.6rem; display:inline-block; margin-bottom:16px;">hire<span class="text-brand">flow</span></a>
+            <h1 class="font-display text-2xl font-bold text-white mb-2">Create your account</h1>
+            <p class="auth-sub">Free forever. No credit card required.</p>
+        </div>
+
+        <!-- Role selector -->
+        <div class="form-group" style="margin-bottom:20px;">
+            <span class="form-label block mb-3" id="role-label">I am a…</span>
+            <div class="role-toggle grid grid-cols-2 gap-0 border border-white/10 rounded-lg overflow-hidden" role="group" aria-labelledby="role-label">
+                <input type="radio" id="role_candidate" name="role_display" value="candidate" checked class="hidden peer">
+                <label for="role_candidate" class="flex flex-col items-center gap-2 p-4 cursor-pointer font-medium text-slate-300 hover:bg-white/5 hover:text-brand transition-all peer-checked:bg-brand/10 peer-checked:text-brand border-r border-white/10 last:border-0">
+                    <span class="role-icon text-lg">🎓</span>
+                    <span class="text-sm">Job Seeker</span>
+                    <span class="text-[10px] text-slate-500">Find & apply to jobs</span>
+                </label>
+                <input type="radio" id="role_recruiter" name="role_display" value="recruiter" class="hidden peer">
+                <label for="role_recruiter" class="flex flex-col items-center gap-2 p-4 cursor-pointer font-medium text-slate-300 hover:bg-white/5 hover:text-brand transition-all peer-checked:bg-brand/10 peer-checked:text-brand">
+                    <span class="role-icon text-lg">🏢</span>
+                    <span class="text-sm">Employer</span>
+                    <span class="text-[10px] text-slate-500">Post jobs & hire talent</span>
+                </label>
+            </div>
+        </div>
+
+        <form method="post" novalidate id="register-form" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <!-- Hidden role field submitted with form — synced from visual toggle via JS -->
+            <input type="hidden" name="role" id="role-hidden" value="candidate">
+
+            <div class="form-group">
+                <label class="form-label block mb-2" for="reg-name">Full name</label>
+                <input
+                    class="form-control w-full"
+                    type="text"
+                    id="reg-name"
+                    name="name"
+                    placeholder="Your full name"
+                    required
+                    autocomplete="name"
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label block mb-2" for="reg-email">Email address</label>
+                <input
+                    class="form-control w-full"
+                    type="email"
+                    id="reg-email"
+                    name="email"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label block mb-2" for="reg-password">Password</label>
+                <input
+                    class="form-control w-full"
+                    type="password"
+                    id="reg-password"
+                    name="password"
+                    placeholder="8+ characters, letters and numbers"
+                    required
+                    autocomplete="new-password"
+                    minlength="8"
+                >
+                <span class="form-hint">Must be at least 8 characters and include both letters and digits.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label block mb-2" for="reg-confirm">Confirm password</label>
+                <input
+                    class="form-control w-full"
+                    type="password"
+                    id="reg-confirm"
+                    name="confirm"
+                    placeholder="Repeat your password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full btn-lg magnetic-btn">Create Account</button>
+        </form>
+
+        <div class="auth-footer mt-6">
+            <p class="text-xs text-slate-500 mb-2">Already have an account?</p>
+            <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-brand hover:text-neon transition-colors">Log in</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Sync the visual role toggle with the hidden form field
+document.querySelectorAll('input[name="role_display"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        document.getElementById('role-hidden').value = this.value;
+    });
+});
+</script>
+
+{% endblock %}

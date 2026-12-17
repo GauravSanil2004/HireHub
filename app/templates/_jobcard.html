@@ -1,0 +1,4 @@
+<a href="{{ url_for('main.job_detail', job_id=j.id) }}" class="block bg-white border rounded-lg p-4 hover:shadow">
+<div class="font-semibold">{{ j.title }}</div><div class="text-sm text-slate-600">{{ j.company.name }} · {{ j.location }} · {{ j.employment_type }}
+{% if j.salary_min and j.salary_max %}· {{ j.salary_min }}–{{ j.salary_max }}{% endif %}</div>
+<div class="text-xs text-slate-400">{{ j.created_at.strftime('%d %b %Y') }}</div></a>
